@@ -1,0 +1,39 @@
+# Reel production files and exports
+/reels/
+/reel/
+
+# Local Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Training outputs
+/weights/*
+!/weights/.gitkeep
+/checkpoints/
+/runs/
+*.log
+
+# Editor, assistant and operating system files
+.vscode/
+.idea/
+.claude/
+.codex/
+.DS_Store
+Thumbs.db

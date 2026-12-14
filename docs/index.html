@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk to Arya</title>
+<style>
+  * { box-sizing: border-box }
+  body { background:#090e20; color:#f4f6ff; font:17px/1.5 system-ui,sans-serif;
+    margin:auto; max-width:760px; padding:clamp(16px,4vw,36px) }
+  footer, form { display:flex; gap:12px; align-items:center; justify-content:space-between }
+  a, strong, .reply { color:#6effd6 }
+  a { text-underline-offset:4px }
+  p, footer { color:#b5c0da }
+  h1 { margin:0; font-size:clamp(36px,6vw,52px); letter-spacing:-.05em }
+  .orb { width:72px; height:72px; border-radius:50%; background:linear-gradient(140deg,#baffe0,#34f4d6,#3399fb);
+    box-shadow:0 0 32px #56f8ea50; color:#0a1632; display:grid; place-items:center;
+    font:bold 23px monospace; margin:36px 0 16px }
+  section { padding:20px; background:#121b34; border:1px solid #294061; border-radius:18px; margin:22px 0 }
+  #chat { height:clamp(145px,30vh,360px); overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap }
+  #chat div { margin-bottom:12px }
+  label { display:block; margin-bottom:8px; font-size:15px }
+  input,select,button { border-radius:10px; padding:12px; font:inherit }
+  input,select { color:white; background:#090e20; border:1px solid #506489; min-width:0; flex:1 }
+  #model { display:block; width:100%; margin-top:6px; color:#6effd6 }
+  button { background:#6effd6; color:#090e20; border:none; cursor:pointer; font-weight:bold }
+  button:disabled { opacity:.6 }
+  footer { font-size:14px; flex-wrap:wrap }
+  .reply { font-family:monospace }
+</style>
+<main>
+  <div class="orb" aria-hidden="true">•ᴗ•</div>
+  <h1>Talk to Arya</h1>
+  <label for="model">Model
+    <select id="model"></select>
+  </label>
+  <p id="description"></p>
+  <section>
+    <div id="chat" role="log" aria-label="Conversation"></div>
+    <label for="length">Reply length in characters (1–500)
+      <input id="length" form="chatForm" type="number" value="200" min="1" max="500" required>
+    </label>
+    <form id="chatForm">
+      <input id="prompt" aria-label="Your message" placeholder="Hello, Arya!" maxlength="500" required>
+      <button>Send</button>
+    </form>
+  </section>
+</main>
+<footer><span>Confusion score · <strong id="score"></strong></span>
+</footer>
+<script>
+  // Same symbol order and uniform probabilities as tokenizer.py and AryaNano01.
+  const vocab = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?'\":;- \n";
+  // Each browser implementation supplies its own sampler and evaluation score.
+  const models = [{
+    name: "ARYA-nano 0.1",
+    stage: "Newborn",
+    description: "Arya ignores the prompt and picks from 73 symbols at random. Each one has the same chance.",
+    score: Math.log(vocab.length),
+    nextSymbol: () => vocab[Math.floor(Math.random() * vocab.length)]
+  }];
+  const selector = document.querySelector("#model");
+  for (const model of models) {
+    selector.add(new Option(model.name + " · " + model.stage, model.name));
+  }
+  function selectedModel() {
+    return models.find(model => model.name === selector.value);
+  }
+  function showModel() {
+    const model = selectedModel();
+    document.querySelector("#description").textContent = model.description;
+    document.querySelector("#score").textContent = model.score.toFixed(2);
+  }
+  selector.addEventListener("change", showModel);
+  showModel();
+
+  const chat = document.querySelector("#chat");
+  const form = document.querySelector("#chatForm");
+  const promptBox = document.querySelector("#prompt");
+  const button = form.querySelector("button");
+
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (button.disabled) return;
+    const model = selectedModel();
+    let context = promptBox.value;
+    const count = Number(document.querySelector("#length").value);
+    const user = document.createElement("div");
+    user.textContent = "You: " + promptBox.value;
+    const reply = document.createElement("div");
+    reply.className = "reply";
+    reply.textContent = model.name + ": ";
+    chat.append(user, reply);
+    promptBox.value = "";
+    button.disabled = true;
+    for (let i = 0; i < count; i++) {
+      const symbol = model.nextSymbol(context);
+      context += symbol;
+      reply.textContent += symbol;
+      chat.scrollTop = chat.scrollHeight;
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    button.disabled = false;
+  });
+</script>
+</html>
