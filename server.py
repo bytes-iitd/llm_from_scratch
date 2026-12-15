@@ -11,6 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
+from datasets.load_tinystories import load_benchmark
 from generate import generate_stream
 from models.registry import ALL_MODELS, MODELS
 
@@ -18,10 +19,12 @@ from models.registry import ALL_MODELS, MODELS
 MAX_PROMPT = 500
 MAX_LENGTH = 500
 
-# A fixed sentence to score every model on (shown on the website)
-TEST_TEXT = "Once upon a time, there was a little girl. She liked to play."
-
 app = FastAPI(title="Arya")
+
+# Score every model once at start-up on the same benchmark as benchmark.py,
+# so the website shows the same numbers as the reels.
+BENCHMARK = load_benchmark()
+SCORES = {model.name: round(float(model.confusion_on_numbers(BENCHMARK)), 2) for model in ALL_MODELS}
 
 
 class GenerateRequest(BaseModel):
@@ -47,7 +50,7 @@ def list_models():
             "stage": model.stage,
             "brain_type": model.brain_type,
             "description": model.description,
-            "confusion": round(model.confusion(TEST_TEXT), 2),
+            "confusion": SCORES[model.name],
         })
     return result
 

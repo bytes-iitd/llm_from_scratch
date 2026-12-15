@@ -30,6 +30,12 @@ htmlcov/
 /runs/
 *.log
 
+# Local datasets and generated files
+/data/**/raw/
+/data/**/processed/
+/data/**/tokenized/
+/data/**/cache/
+
 # Editor, assistant and operating system files
 .vscode/
 .idea/

@@ -1,0 +1,31 @@
+{
+  "name": "TinyStories",
+  "source_url": null,
+  "original_split": null,
+  "license": null,
+  "raw_file": "raw/tinystories.txt",
+  "encoding": "utf-8",
+  "sha256": "6874bae9a4c1a4e7edcf0e53b86c17817e9cf881fc75ff2368da457b80c0585d",
+  "story_separator": "<|endoftext|>",
+  "versions": {
+    "v1": {
+      "raw_sha256": "6874bae9a4c1a4e7edcf0e53b86c17817e9cf881fc75ff2368da457b80c0585d",
+      "cleaning": "Normalize punctuation, accents and whitespace; remove decorative lines, empty stories, known initial fragment and exact duplicates.",
+      "vocabulary": "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?'\":;- \n",
+      "split_method": "Shuffle whole stories with random.Random, assign remainder to test",
+      "seed": 42,
+      "ratios": {
+        "train": 0.9,
+        "validation": 0.05,
+        "test": 0.05
+      },
+      "story_counts": {
+        "train": 24866,
+        "validation": 1381,
+        "test": 1382
+      },
+      "duplicates_removed": 0,
+      "unusual_endings_retained": 86
+    }
+  }
+}

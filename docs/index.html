@@ -48,11 +48,33 @@
 <footer><span>Confusion score · <strong id="score"></strong></span>
   <a href="https://github.com/bytes-iitd/llm_from_scratch">View source on GitHub</a>
 </footer>
+<script src="nano_05.js"></script>
 <script>
-  // Same symbol order and uniform probabilities as tokenizer.py and AryaNano01.
-  const vocab = "1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,!?'\":;- \n";
-  // Each browser implementation supplies its own sampler and evaluation score.
+  const vocab = bigram.vocab;
+  function nextBigram(context) {
+    // Like the Python tokenizer, skip characters outside our vocabulary.
+    let index = vocab.indexOf("\n");
+    for (let i = context.length - 1; i >= 0; i--) {
+      if (vocab.includes(context[i])) {
+        index = vocab.indexOf(context[i]);
+        break;
+      }
+    }
+    const row = bigram.counts[index];
+    let ticket = Math.random() * row.reduce((sum, count) => sum + count, 0);
+    for (let i = 0; i < row.length; i++) {
+      ticket -= row[i];
+      if (ticket < 0) return vocab[i];
+    }
+    return vocab[vocab.length - 1];
+  }
   const models = [{
+    name: "ARYA-nano 0.5",
+    stage: "Baby",
+    description: "Arya uses just the last character to guess what comes next. Try q or hell, then send the same prompt again.",
+    score: bigram.score,
+    nextSymbol: nextBigram
+  }, {
     name: "ARYA-nano 0.1",
     stage: "Newborn",
     description: "Arya ignores the prompt and picks from 73 symbols at random. Each one has the same chance.",

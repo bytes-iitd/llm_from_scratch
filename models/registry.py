@@ -19,10 +19,11 @@ To add a new model:
 That's it, it shows up in generate.py and on the website automatically.
 """
 from models.nano_01 import AryaNano01
+from models.nano_05 import AryaNano05
 
 ALL_MODELS = [
     AryaNano01(),     # ARYA-nano 0.1   random
-    # AryaNano05(),   # ARYA-nano 0.5   bigram
+    AryaNano05(),     # ARYA-nano 0.5   bigram
     # AryaNano10(),   # ARYA-nano 1.0   first neuron
     # AryaMini15(),   # ARYA-mini 1.5   MLP
     # AryaMini20(),   # ARYA-mini 2.0   RNN

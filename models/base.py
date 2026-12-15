@@ -42,7 +42,13 @@ class AryaModel:
         For every symbol: -log(chance she gave to the real next symbol).
         Returns the average. Lower = smarter.
         """
-        numbers = encode(text)
+        return self.confusion_on_numbers(encode(text))
+
+    def confusion_on_numbers(self, numbers):
+        """Same as confusion(), for text that is already numbers (like the benchmark)."""
+        # A NumPy slice is a view, not a copy, so numbers[:i] stays fast
+        # even for 50,000 symbols. A list slice would copy every time.
+        numbers = np.asarray(numbers)
         total = 0.0
         for i in range(1, len(numbers)):
             chances = self.chances(numbers[:i])
