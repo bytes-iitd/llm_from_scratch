@@ -16,15 +16,16 @@ Naming plan (size tag changes with the brain type, version grows with milestones
 To add a new model:
   1. make its file from the table above, with its class
   2. import it here and add it to ALL_MODELS
-That's it, it shows up in generate.py and on the website automatically.
+The local server uses this registry. Update export_demo.py and docs for GitHub Pages.
 """
 from models.nano_01 import AryaNano01
 from models.nano_05 import AryaNano05
+from models.nano_10 import AryaNano10
 
 ALL_MODELS = [
     AryaNano01(),     # ARYA-nano 0.1   random
     AryaNano05(),     # ARYA-nano 0.5   bigram
-    # AryaNano10(),   # ARYA-nano 1.0   first neuron
+    AryaNano10(),     # ARYA-nano 1.0   first neuron
     # AryaMini15(),   # ARYA-mini 1.5   MLP
     # AryaMini20(),   # ARYA-mini 2.0   RNN
     # AryaBase25(),   # ARYA-base 2.5   attention

@@ -49,9 +49,10 @@
   <a href="https://github.com/bytes-iitd/llm_from_scratch">View source on GitHub</a>
 </footer>
 <script src="nano_05.js"></script>
+<script src="nano_10.js"></script>
 <script>
   const vocab = bigram.vocab;
-  function nextBigram(context) {
+  function nextBigram(context, table) {
     // Like the Python tokenizer, skip characters outside our vocabulary.
     let index = vocab.indexOf("\n");
     for (let i = context.length - 1; i >= 0; i--) {
@@ -60,7 +61,7 @@
         break;
       }
     }
-    const row = bigram.counts[index];
+    const row = table[index];
     let ticket = Math.random() * row.reduce((sum, count) => sum + count, 0);
     for (let i = 0; i < row.length; i++) {
       ticket -= row[i];
@@ -69,11 +70,17 @@
     return vocab[vocab.length - 1];
   }
   const models = [{
+    name: "ARYA-nano 1.0",
+    stage: "Baby",
+    description: "Arya learned from mistakes using gradient descent. She still sees only the last character. Try hell and ball to compare.",
+    score: neural.score,
+    nextSymbol: context => nextBigram(context, neural.probabilities)
+  }, {
     name: "ARYA-nano 0.5",
     stage: "Baby",
     description: "Arya uses just the last character to guess what comes next. Try q or hell, then send the same prompt again.",
     score: bigram.score,
-    nextSymbol: nextBigram
+    nextSymbol: context => nextBigram(context, bigram.counts)
   }, {
     name: "ARYA-nano 0.1",
     stage: "Newborn",
