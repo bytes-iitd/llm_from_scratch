@@ -2,8 +2,8 @@
 
 [Try all four models in your browser](https://bytes-iitd.github.io/llm_from_scratch/)
 
-Arya generates text one character at a time using Python and NumPy. Try the
-`hell` and `ball` buttons. Nano 0.5 and 1.0 see the same final letter.
+Arya generates text one character at a time using Python and NumPy. Try sending
+`hell` and `ball`. Nano 0.5 and 1.0 see the same final letter.
 Nano 1.5 sees the whole word and predicts different next characters.
 
 | Model | How it predicts | Confusion score |
@@ -78,7 +78,7 @@ Follow one prediction through the files in this order.
    The models are scored on exactly the same targets. Nano 1.5 has more
    context, so this comparison changes both the model and its input.
 7. [Browser prediction](docs/predict.js) repeats the forward pass with
-   the exported weights. The bars show the three most likely next symbols.
+   the exported weights.
    Generation samples from all 73 and slides the window one place each time.
 
 On the saved run, the best checkpoint was step 38,868. Validation loss was

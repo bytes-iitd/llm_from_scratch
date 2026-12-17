@@ -34,23 +34,23 @@ function mlpChances(text) {
 }
 
 const models = [{
-  name: "ARYA-nano 1.5", stage: "Baby", width: mlp.context,
+  name: "ARYA-nano 1.5", stage: "Baby",
   description: "Arya now sees eight characters. Compare hell and ball, or see what she adds to chai.",
   score: mlp.score,
   chances: mlpChances
 }, {
-  name: "ARYA-nano 1.0", stage: "Baby", width: 1,
-  description: "Arya learns from mistakes using gradient descent. Only the final character affects her guess.",
+  name: "ARYA-nano 1.0", stage: "Baby",
+  description: "Arya learned from mistakes using gradient descent. She still sees only the last character. Try hell and ball to compare.",
   score: neural.score,
   chances: text => neural.probabilities[vocab.indexOf(recentSymbols(text, 1))]
 }, {
-  name: "ARYA-nano 0.5", stage: "Baby", width: 1,
-  description: "Arya counts pairs of characters. Try q to see which letter usually follows it.",
+  name: "ARYA-nano 0.5", stage: "Baby",
+  description: "Arya uses just the last character to guess what comes next. Try q or hell, then send the same prompt again.",
   score: bigram.score,
   chances: text => normalize(bigram.counts[vocab.indexOf(recentSymbols(text, 1))])
 }, {
-  name: "ARYA-nano 0.1", stage: "Newborn", width: 0,
-  description: "Arya ignores the prompt. All 73 characters have an equal chance.",
+  name: "ARYA-nano 0.1", stage: "Newborn",
+  description: "Arya ignores the prompt and picks from 73 symbols at random. Each one has the same chance.",
   score: Math.log(vocab.length),
   chances: () => Array(vocab.length).fill(1 / vocab.length)
 }];

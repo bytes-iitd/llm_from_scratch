@@ -16,7 +16,7 @@
     box-shadow:0 0 32px #56f8ea50; color:#0a1632; display:grid; place-items:center;
     font:bold 23px monospace; margin:36px 0 16px }
   section { padding:20px; background:#121b34; border:1px solid #294061; border-radius:18px; margin:22px 0 }
-  #chat { overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap }
+  #chat { height:clamp(145px,30vh,360px); overflow:auto; overflow-wrap:anywhere; white-space:pre-wrap }
   #chat div { margin-bottom:12px }
   label { display:block; margin-bottom:8px; font-size:15px }
   input,select,button { border-radius:10px; padding:12px; font:inherit }
@@ -26,38 +26,10 @@
   button:disabled { opacity:.6 }
   footer { font-size:14px; flex-wrap:wrap }
   .reply { font-family:monospace }
-  .top { display:flex; align-items:center; gap:20px; margin-bottom:20px }
-  .top .orb { margin:0; flex-shrink:0 }
-  h2 { font-size:18px; margin:0 0 8px }
-  #chat { height:clamp(110px,18vh,240px) }
-  #length { width:104px; padding:6px }
-  .examples, #memory, .heading { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
-  .examples { margin:12px 0 0 }
-  .examples button { font:15px monospace; color:#6effd6; padding:5px 12px; background:#203252 }
-  #memory span { padding:5px 0; text-align:center; font:bold 20px monospace; background:#243555;
-    color:#f4f6ff; border-radius:6px; width:min(9vw,42px) }
-  #memory span:last-child { color:#ffcf69 }
-  .heading { justify-content:space-between }
-  .heading small, .note { color:#b5c0da; font-size:14px }
-  .note { margin:10px 0 0 }
-  .prob { display:grid; grid-template-columns:70px 1fr 68px; align-items:center; gap:10px;
-    margin:6px 0; font:15px monospace }
-  .prob span:last-child { text-align:right }
-  .track { height:8px; border-radius:6px; background:#283651 }
-  .fill { height:100%; border-radius:6px; background:#6effd6 }
-  #odds { margin-top:14px }
-  @media(max-width:480px) {
-    section { padding:14px }
-    .top .orb { width:54px; height:54px }
-    .top { gap:12px }
-    h1 { font-size:32px }
-    #memory { gap:4px }
-    #memory span { width:calc((100% - 28px) / 8) }
-  }
 </style>
 <main>
-  <div class="top"><div class="orb" aria-hidden="true">•ᴗ•</div>
-  <h1>Talk to Arya</h1></div>
+  <div class="orb" aria-hidden="true">•ᴗ•</div>
+  <h1>Talk to Arya</h1>
   <label for="model">Model
     <select id="model"></select>
   </label>
@@ -71,20 +43,6 @@
       <input id="prompt" aria-label="Your message" placeholder="Hello, Arya!" maxlength="500" required>
       <button>Send</button>
     </form>
-    <div class="examples" aria-label="Example prompts">
-      <button>hell</button><button>ball</button><button>chai</button><button>Once upon a</button>
-    </div>
-  </section>
-  <section aria-label="Next character predictions">
-    <div class="heading"><h2>What Arya sees</h2><small id="source"></small></div>
-    <div id="memory"></div>
-    <div id="odds"></div>
-    <p class="note" id="hint"></p>
-  </section>
-  <section>
-    <h2>Compare confusion scores</h2>
-    <p class="note">Lower is better. All four models predict the same 49,999 test characters.</p>
-    <div id="comparison"></div>
   </section>
 </main>
 <footer><span>Confusion score · <strong id="score"></strong></span>
@@ -102,75 +60,7 @@
   function selectedModel() {
     return models.find(model => model.name === selector.value);
   }
-  const promptBox = document.querySelector("#prompt");
-  const examples = document.querySelectorAll(".examples button");
-
-  function bar(label, fraction, value) {
-    const row = document.createElement("div");
-    row.className = "prob";
-    const name = document.createElement("span");
-    name.textContent = label;
-    const track = document.createElement("div");
-    track.className = "track";
-    const fill = document.createElement("div");
-    fill.className = "fill";
-    fill.style.width = (100 * fraction) + "%";
-    track.append(fill);
-    const number = document.createElement("span");
-    number.textContent = value;
-    row.append(name, track, number);
-    return row;
-  }
-
-  for (const model of models) {
-    const version = model.name.split(" ").pop();
-    document.querySelector("#comparison").append(
-      bar(version, model.score / Math.log(vocab.length), model.score.toFixed(2))
-    );
-  }
-
-  function preview(context, source, probabilities) {
-    const model = selectedModel();
-    const memory = document.querySelector("#memory");
-    const odds = document.querySelector("#odds");
-    const hint = document.querySelector("#hint");
-    document.querySelector("#source").textContent = source;
-    memory.replaceChildren();
-    odds.replaceChildren();
-    if (!model.width) {
-      memory.textContent = "No memory";
-      hint.textContent = "Every character has a 1 in 73 chance (1.37%).";
-      return;
-    }
-    for (const letter of recentSymbols(context, model.width)) {
-      const tile = document.createElement("span");
-      tile.textContent = letter === "\n" ? "↵" : letter === " " ? "␣" : letter;
-      memory.append(tile);
-    }
-    const chances = probabilities || model.chances(context);
-    const sorted = Array.from(vocab, (letter, i) => ({letter, chance: chances[i]}));
-    sorted.sort((a, b) => b.chance - a.chance);
-    for (const {letter, chance} of sorted.slice(0, 3)) {
-      const label = letter === "\n" ? "newline" : letter === " " ? "space" : letter;
-      odds.append(bar(label, chance, (100 * chance).toFixed(2) + "%"));
-    }
-    hint.textContent = "Top three next characters. Arya samples from all 73. ↵ marks a newline or left padding. ␣ marks a space.";
-  }
-
-  function showPrompt() {
-    preview(promptBox.value || "hell", promptBox.value ? "Your prompt" : "Example · hell");
-  }
-  promptBox.addEventListener("input", showPrompt);
-  for (const example of examples) {
-    example.addEventListener("click", () => {
-      promptBox.value = example.textContent === "Once upon a" ? "Once upon a " : example.textContent;
-      showPrompt();
-      promptBox.focus();
-    });
-  }
-
   function showModel() {
-    showPrompt();
     const model = selectedModel();
     document.querySelector("#description").textContent = model.description;
     document.querySelector("#score").textContent = model.score.toFixed(2);
@@ -180,6 +70,7 @@
 
   const chat = document.querySelector("#chat");
   const form = document.querySelector("#chatForm");
+  const promptBox = document.querySelector("#prompt");
   const button = form.querySelector("button");
 
 
@@ -197,20 +88,13 @@
     chat.append(user, reply);
     promptBox.value = "";
     button.disabled = true;
-    selector.disabled = true;
-    for (const example of examples) example.disabled = true;
     for (let i = 0; i < count; i++) {
-      const probabilities = model.chances(context);
-      if (!promptBox.value) preview(context, "Generating", probabilities);
-      const symbol = sample(probabilities);
+      const symbol = sample(model.chances(context));
       context += symbol;
       reply.textContent += symbol;
       chat.scrollTop = chat.scrollHeight;
       await new Promise(resolve => setTimeout(resolve, 20));
     }
-    if (!promptBox.value) preview(context, "After reply");
-    selector.disabled = false;
-    for (const example of examples) example.disabled = false;
     button.disabled = false;
   });
 </script>
